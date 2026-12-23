@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Falterjagd · NT 10</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--ink:#1d2b24;--muted:#56645c;--bg:#F4F8F1;--gruen:#3FA34D;--gruen-d:#1E6B3E;--gruen-h:#E3F4DF;--gelb:#E9A91A;--gelb-h:#FCEFD0;--koralle:#E8553D;--koralle-h:#FBE0DA;--blau:#2B7BB9;--blau-h:#DDEFF8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink);padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top svg.logo{width:42px;height:42px}.top h1{font-family:"Arial Black",Arial,sans-serif;font-size:22px;margin:0;line-height:1.1}.top small{display:block;color:var(--muted);font-size:13px}
+.hud{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.hud div{border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:bold;font-size:15px;background:#fff;min-height:40px;display:flex;align-items:center}
+main{max-width:1060px;margin:0 auto;padding:14px 14px 50px}
+.karte{background:#fff;border:2px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);margin-bottom:16px}
+.kkopf{background:var(--gruen-h);border-bottom:2px solid var(--ink);padding:12px 18px}.kkopf .nr{font-size:13px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase;color:var(--gruen-d)}
+.kkopf h2{font-family:"Arial Black",Arial,sans-serif;font-size:27px;margin:2px 0 2px;line-height:1.1}.kkopf p{margin:0;color:var(--muted)}
+.inhalt{padding:16px 18px 18px}
+.btn{min-height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 20px;font-weight:bold}
+.btn.haupt{background:var(--koralle);color:#fff;box-shadow:3px 3px 0 var(--ink)}.btn.haupt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.gruen{background:var(--gruen);color:#fff}
+.btn:disabled{opacity:.45}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.lv{text-align:left;border:2px solid var(--ink);border-radius:18px;background:#fff;padding:12px 14px;min-height:120px;display:flex;flex-direction:column;gap:4px}
+.lv b{font-size:19px}.lv span{font-size:14px;color:var(--muted)}.lv .st{margin-top:auto;font-size:14px;font-weight:bold;color:var(--gruen-d)}
+.lv.zu{opacity:.45}.lv.ok{background:var(--gruen-h)}
+.regel{background:var(--gelb-h);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;margin:0 0 14px}
+.regel ol{margin:4px 0 0;padding-left:22px}
+#feld{position:relative;border-bottom:2px solid var(--ink);background:#222;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#feld svg{display:block;width:100%;height:auto;max-height:64vh}
+.falter{cursor:pointer}.falter.weg{animation:weg .35s forwards}@keyframes weg{to{opacity:0;transform:scale(.2)}}
+.inselname{position:absolute;top:10px;left:10px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:bold;font-size:15px}
+.ergebnis{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.ergebnis svg{width:100%;height:auto}
+.zahlen{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.zahlen div{border:2px solid var(--ink);border-radius:12px;padding:6px 12px;background:#fff}
+.mut{background:var(--koralle-h);border:2px solid var(--koralle);border-radius:12px;padding:8px 12px;margin:8px 0}
+.frage{border:2px solid var(--ink);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.frage p{font-weight:bold;margin:0 0 8px}.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 14px;font-size:17px;line-height:1.35}
+.opt.falsch{background:var(--koralle-h);border-color:var(--koralle)}.opt.richtig{background:var(--gruen-h);border-color:var(--gruen-d);font-weight:bold}
+.fb{margin:8px 0 0;padding:8px 12px;border-radius:12px;font-size:16px}.fb.gut{background:var(--gruen-h)}.fb.schlecht{background:var(--koralle-h)}.fb.loes{background:var(--gelb-h)}.fb:empty{display:none}
+table.prot{border-collapse:collapse;font-size:16px;margin:8px 0;background:#fff}table.prot th,table.prot td{border:2px solid var(--ink);padding:5px 10px;text-align:center}table.prot th{background:var(--gruen-h)}
+.merk li{margin:6px 0}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.hinweis{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+.flash{animation:fl .6s}@keyframes fl{40%{transform:scale(1.05)}}
+@media(max-width:700px){.ergebnis{grid-template-columns:1fr}.kkopf h2{font-size:23px}}
+@media print{.top,.btn,.noprint{display:none!important}.karte{box-shadow:none}body{background:#fff}}
+</style></head><body>
+<header class="top"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3FA34D"/><rect x="7" y="7" width="50" height="50" rx="12" fill="#FCEFD0"/><circle cx="32" cy="32" r="19" fill="#fff" stroke="#1d2b24" stroke-width="2.6"/><path d="M51.0 32.0 L38.1 32.0 M48.8 38.1 L37.4 34.0 M44.8 42.8 L36.1 35.5 M39.9 45.6 L34.5 36.4 M34.6 46.6 L32.8 36.7 M29.6 45.7 L31.2 36.4 M25.5 43.3 L29.9 35.6 M22.6 39.9 L29.0 34.5 M21.2 35.9 L28.5 33.3 M21.2 32.0 L28.5 32.0 M22.5 28.5 L28.9 30.9 M24.7 25.9 L29.6 30.0 M27.5 24.3 L30.6 29.5 M30.5 23.7 L31.5 29.3 M33.4 24.2 L32.4 29.5 M35.7 25.6 L33.2 29.9 M37.3 27.5 L33.7 30.6 M38.1 29.8 L34.0 31.3 M38.1 32.0 L34.0 32.0 M37.4 34.0 L33.7 32.6 M36.1 35.5 L33.3 33.1 M34.5 36.4 L32.8 33.4 M32.8 36.7 L32.3 33.5 M31.2 36.4 L31.7 33.4 M29.9 35.6 L31.3 33.2 M29.0 34.5 L31.0 32.8 M28.5 33.3 L30.9 32.4 M28.5 32.0 L30.9 32.0 M28.9 30.9 L31.0 31.6 M29.6 30.0 L31.2 31.4 M30.6 29.5 L31.5 31.2 M31.5 29.3 L31.8 31.1 M32.4 29.5 L32.1 31.2 M33.2 29.9 L32.4 31.3 M33.7 30.6 L32.6 31.5 M34.0 31.3 L32.6 31.8 M34.0 32.0 L32.6 32.0" stroke="#1d2b24" stroke-width="1.17" fill="none" opacity=".7"/><path d="M51.0 32.0 L50.5 33.9 L49.9 35.8 L49.1 37.5 L48.1 39.2 L47.0 40.6 L45.7 42.0 L44.4 43.1 L42.9 44.1 L41.4 45.0 L39.9 45.6 L38.3 46.1 L36.7 46.4 L35.1 46.5 L33.5 46.5 L32.0 46.3 L30.5 46.0 L29.1 45.5 L27.8 44.9 L26.6 44.1 L25.5 43.3 L24.5 42.3 L23.6 41.3 L22.8 40.2 L22.2 39.1 L21.7 37.9 L21.4 36.7 L21.1 35.5 L21.0 34.3 L21.1 33.1 L21.2 32.0 L21.5 30.9 L21.8 29.8 L22.3 28.8 L22.9 27.9 L23.5 27.1 L24.2 26.3 L25.0 25.7 L25.8 25.1 L26.6 24.6 L27.5 24.3 L28.4 24.0 L29.3 23.8 L30.2 23.7 L31.1 23.8 L32.0 23.9 L32.8 24.1 L33.6 24.3 L34.4 24.7 L35.1 25.1 L35.7 25.6 L36.3 26.1 L36.8 26.7 L37.2 27.3 L37.6 28.0 L37.8 28.6 L38.0 29.3 L38.2 30.0 L38.2 30.7 L38.2 31.3 L38.1 32.0 L38.0 32.6 L37.8 33.2 L37.5 33.8 L37.2 34.3 L36.8 34.8 L36.4 35.2 L36.0 35.6 L35.5 35.9 L35.0 36.2 L34.5 36.4 L34.0 36.6 L33.5 36.7 L33.0 36.7 L32.5 36.7 L32.0 36.6 L31.5 36.5 L31.1 36.4 L30.7 36.2 L30.3 35.9 L29.9 35.6 L29.6 35.3 L29.3 35.0 L29.0 34.7 L28.8 34.3 L28.7 33.9 L28.6 33.5 L28.5 33.1 L28.5 32.8 L28.5 32.4 L28.5 32.0 L28.6 31.6 L28.7 31.3 L28.9 31.0 L29.0 30.7 L29.3 30.4 L29.5 30.2 L29.7 30.0 L30.0 29.8 L30.3 29.6 L30.6 29.5 L30.8 29.4 L31.1 29.4 L31.4 29.3 L31.7 29.3 L32.0 29.4 L32.3 29.4 L32.5 29.5 L32.8 29.6 L33.0 29.8 L33.2 29.9 L33.4 30.1 L33.5 30.3 L33.7 30.5 L33.8 30.7 L33.9 30.9 L33.9 31.1 L34.0 31.4 L34.0 31.6 L34.0 31.8 L34.0 32.0 L33.9 32.2 L33.9 32.4 L33.8 32.6 L33.7 32.7 L33.6 32.9 L33.4 33.0 L33.3 33.2 L33.1 33.3 L33.0 33.4 L32.8 33.4 L32.7 33.5 L32.5 33.5 L32.3 33.5 L32.2 33.5 L32.0 33.5 L31.8 33.5 L31.7 33.4 L31.6 33.3 L31.4 33.3 L31.3 33.2 L31.2 33.1 L31.1 33.0 L31.0 32.9 L31.0 32.7 L30.9 32.6 L30.9 32.5 L30.9 32.4 L30.9 32.2 L30.9 32.1 L30.9 32.0 L30.9 31.9 L30.9 31.8 L31.0 31.7 L31.0 31.6 L31.1 31.5 L31.2 31.4 L31.3 31.3 L31.4 31.3 L31.4 31.2 L31.5 31.2 L31.6 31.2 L31.7 31.1 L31.8 31.1 L31.9 31.1 L32.0 31.2 L32.1 31.2 L32.2 31.2 L32.2 31.2 L32.3 31.3 L32.4 31.3 L32.4 31.4 L32.5 31.4 L32.5 31.5 L32.6 31.6 L32.6 31.6 L32.6 31.7 L32.6 31.8 L32.6 31.9 L32.6 31.9 L32.6 32.0" stroke="#1d2b24" stroke-width="2.6" fill="none"/></svg><div><h1>Falterjagd</h1><small>NT 10 · Evolution · Du bist der Vogel</small></div><div class="hud" id="hud"></div></header>
+<main id="main"></main>
+<p class="hinweis">Fortschritt bleibt auf diesem iPad gespeichert. Fotos echter Birkenspanner: siehe Stundenseite.</p>
+<script>
+const LEVELS=[{"titel": "Saubere Birken", "zeit": "England um 1800", "rinde": ["hell"], "start": [[19, 1]], "gens": 3, "intro": "Die Birken sind hell und voller Flechten. Fast alle Birkenspanner sind hell gesprenkelt. Durch eine <b>Mutation<\/b>, eine zufällige Veränderung im Erbgut, ist <b>ein dunkler Falter<\/b> geschlüpft. Du bist ein Vogel und hast Hunger.", "fragen": [{"frage": "Warum wurde der dunkle Falter auf der hellen Rinde schnell gefressen?", "opt": [["Er fällt auf der hellen Rinde sofort auf.", true, "Genau. Gut getarnte Falter werden seltener entdeckt."], ["Dunkle Falter schmecken Vögeln besser.", false, "Der Geschmack ist gleich. Entscheidend ist, wie gut man den Falter sieht."], ["Er war langsamer als die anderen.", false, "Birkenspanner sitzen tagsüber still auf der Rinde. Es geht ums Sehen."]]}, {"frage": "Woher kam der dunkle Falter?", "opt": [["Durch eine zufällige Mutation im Erbgut.", true, "Mutationen passieren zufällig, ohne Ziel."], ["Er hat sich absichtlich dunkel gefärbt.", false, "Falter können ihre Farbe nicht wählen. Die Farbe ist im Erbgut festgelegt."], ["Er hat sich im Ruß dunkel gefärbt.", false, "Ruß färbt die Rinde, nicht das Erbgut des Falters."]]}]}, {"titel": "Ruß über Manchester", "zeit": "England 1850 bis 1900", "rinde": ["dunkel"], "start": [[18, 2]], "gens": 4, "intro": "Fabriken verbrennen Kohle. Ruß färbt die Birken schwarz, die Flechten sterben. Ein paar dunkle Falter gibt es durch Mutation. Jage wieder!", "fragen": [{"frage": "Was ist mit der Falter-Population passiert?", "opt": [["Der Anteil dunkler Falter ist gestiegen.", true, "Dunkle Falter überleben auf russiger Rinde öfter und vererben ihre Farbe an mehr Nachkommen."], ["Alle Falter sind dunkler geworden, weil sie sich angepasst haben.", false, "Kein Falter hat seine Farbe geändert. Es haben nur mehr dunkle überlebt."], ["Es hat sich nichts verändert.", false, "Schau auf die Balken: Der dunkle Anteil ist gewachsen."]]}, {"frage": "Wie nennt man es, dass die besser getarnten Falter öfter überleben und mehr Nachkommen haben?", "opt": [["Selektion (natürliche Auslese)", true, "Die Umwelt, hier der Vogel, wählt aus, wer überlebt."], ["Mutation", false, "Eine Mutation ist die zufällige Veränderung im Erbgut. Sie liefert die dunkle Farbe, wählt aber nicht aus."], ["Isolation", false, "Isolation heißt Trennung von Gruppen. Hier leben alle zusammen."]]}]}, {"titel": "Saubere Luft", "zeit": "England ab 1960", "rinde": ["hell"], "start": [[4, 16]], "gens": 4, "intro": "Neue Gesetze für saubere Luft. Der Ruß verschwindet, die Birken werden wieder hell. Die meisten Falter sind jetzt aber dunkel.", "fragen": [{"frage": "Warum nimmt der Anteil heller Falter wieder zu?", "opt": [["Auf heller Rinde sind jetzt die hellen besser getarnt und überleben öfter.", true, "Die Umwelt hat sich geändert, also wirkt die Selektion in die andere Richtung."], ["Die dunklen Falter werden im sauberen Regen wieder hell.", false, "Ein Falter behält seine Farbe ein Leben lang. Es überleben nur mehr helle."], ["Vögel mögen keine dunklen Falter mehr.", false, "Die Vögel fressen, was sie sehen. Auf heller Rinde sieht man die dunklen."]]}, {"frage": "Welcher Satz beschreibt Darwins Idee richtig?", "opt": [["Die am besten angepassten Lebewesen überleben öfter und vererben ihre Merkmale.", true, "So formulierte Darwin die natürliche Auslese."], ["Lebewesen verändern sich, weil sie sich anstrengen.", false, "Anstrengung verändert nicht das Erbgut. Das war eine ältere, widerlegte Idee."], ["Die stärksten Tiere gewinnen immer jeden Kampf.", false, "Es geht nicht um Kraft, sondern um Anpassung, hier um Tarnung."]]}]}, {"titel": "Zwei Inseln", "zeit": "Gedankenexperiment", "rinde": ["dunkel", "hell"], "start": [[10, 10], [10, 10]], "gens": 3, "intro": "Ein Sturm trägt Falter auf zwei Inseln. Auf Insel 1 sind die Bäume dunkel, auf Insel 2 hell. Ein Meer trennt die Gruppen: Das ist <b>Isolation<\/b>. Du jagst abwechselnd auf beiden Inseln.", "fragen": [{"frage": "Warum sehen die Falter auf den beiden Inseln jetzt verschieden aus?", "opt": [["Auf jeder Insel überleben die Falter, die zur Rinde passen. Die Gruppen mischen sich nicht.", true, "Getrennte Gruppen entwickeln sich in verschiedene Richtungen."], ["Die Falter haben sich die Farbe ihrer Insel ausgesucht.", false, "Falter wählen ihre Farbe nicht. Auf jeder Insel wirkt die Selektion anders."], ["Weil auf einer Insel mehr Mutationen passieren.", false, "Mutationen gibt es überall. Unterschiedlich ist die Selektion durch die Rinde."]]}, {"frage": "Was muss noch passieren, damit aus den beiden Gruppen zwei Arten werden?", "opt": [["Sie bleiben sehr lange getrennt und verändern sich so stark, dass sie keine gemeinsamen fruchtbaren Nachkommen mehr bekommen.", true, "Genau das bedeutet neue Art."], ["Sie müssen nur eine andere Farbe haben.", false, "Helle und dunkle Birkenspanner sind eine Art, sie paaren sich miteinander."], ["Eine Gruppe muss aussterben.", false, "Dann gäbe es nur noch eine Gruppe, keine zwei Arten."]]}]}], MERK=["Mutation: Durch zufällige Veränderungen im Erbgut entstehen neue Merkmale, zum Beispiel dunkle Falter.", "Selektion: Die am besten angepassten Lebewesen überleben öfter und haben mehr Nachkommen.", "Vererbung: Die Nachkommen erben die Merkmale. So ändert sich die Population über Generationen.", "Isolation: Getrennte Gruppen entwickeln sich auseinander. Nach langer Zeit können neue Arten entstehen."], KEY='evo-falterjagd-v1', N=20, FRESS=10, W=1000, H=600;
+let S={fertig:[],prot:{}};try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&Array.isArray(q.fertig))S=q;}catch(e){}
+function sp(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=s=>document.querySelector(s);
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function mischen(a){a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]];}return a;}
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647;}
+function rinde(dunkel,seed){const r=rnd(seed);const g=dunkel?'#3b3835':'#e6e2d6';let t='<rect width="'+W+'" height="'+H+'" fill="'+g+'"/>';
+  const hell=['#c9c4b5','#9d998e','#b8c4a8','#d8d3c4','#4a4640','#f3f0e7'],dk=['#26231f','#4a4642','#1c1a18','#55504a'];
+  for(let i=0;i<W*H/1100;i++){const c=(dunkel?dk:hell)[Math.floor(r()*(dunkel?4:6))];t+='<ellipse cx="'+(r()*W).toFixed(0)+'" cy="'+(r()*H).toFixed(0)+'" rx="'+(3+r()*15).toFixed(0)+'" ry="'+(1.5+r()*4).toFixed(1)+'" fill="'+c+'" opacity=".85"/>';}
+  for(let i=0;i<W/30;i++){t+='<path d="M'+(r()*W).toFixed(0)+' '+(r()*H).toFixed(0)+' h'+(20+r()*60).toFixed(0)+'" stroke="'+(dunkel?'#141210':'#3d3a35')+'" stroke-width="'+(1.5+r()*2.5).toFixed(1)+'" stroke-linecap="round" opacity=".8"/>';}
+  return t;}
+function falter(x,y,dunkel,w,seed){const r=rnd(seed);const g=dunkel?'#2b2622':'#ece9df',f=dunkel?'#141110':'#3a3631';
+  let t='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+w+') scale(.62)"><circle r="56" fill="transparent"/>'+
+  '<path d="M0 -4 C-18 -26 -44 -24 -46 -8 C-47 4 -30 6 -2 4Z M0 -4 C18 -26 44 -24 46 -8 C47 4 30 6 2 4Z" fill="'+g+'" stroke="'+f+'" stroke-width="1"/>'+
+  '<path d="M-2 4 C-24 6 -34 18 -24 26 C-14 30 -4 18 -1 8Z M2 4 C24 6 34 18 24 26 C14 30 4 18 1 8Z" fill="'+g+'" stroke="'+f+'" stroke-width="1"/>';
+  if(!dunkel)for(let i=0;i<26;i++){const px=-42+r()*84,py=-20+r()*42;if(Math.abs(px)>3)t+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+(0.8+r()*1.4).toFixed(1)+'" fill="'+f+'"/>';}
+  return t+'<ellipse cx="0" cy="4" rx="3.5" ry="14" fill="'+(dunkel?'#0d0b0a':f)+'"/><path d="M-1 -9 L-8 -20 M1 -9 L8 -20" stroke="'+f+'" stroke-width="1.4"/></g>';}
+function balken(daten,titel){const BW=520,BH=290,L=54,B=245;const n=Math.max(daten.length,1);const bw=Math.min(64,(BW-L-20)/Math.max(n,5)-12);
+  let t='<svg viewBox="0 0 '+BW+' '+BH+'" role="img" aria-label="Anteil heller und dunkler Falter"><text x="'+L+'" y="16" font-size="15" font-weight="bold">'+titel+'</text>';
+  [0,50,100].forEach(p=>{const y=B-p/100*210;t+='<line x1="'+L+'" y1="'+y+'" x2="'+(BW-10)+'" y2="'+y+'" stroke="#ccd"/><text x="'+(L-8)+'" y="'+(y+5)+'" font-size="13" text-anchor="end">'+p+' %</text>';});
+  daten.forEach((d,i)=>{const x=L+14+i*(bw+12),ges=d[0]+d[1]||1,hd=d[1]/ges*210;
+    t+='<rect x="'+x+'" y="'+(B-210)+'" width="'+bw+'" height="'+(210-hd)+'" fill="#ece9df" stroke="#1d2b24" stroke-width="1.5"/><rect x="'+x+'" y="'+(B-hd)+'" width="'+bw+'" height="'+hd+'" fill="#2b2622" stroke="#1d2b24" stroke-width="1.5"/>'+
+    '<text x="'+(x+bw/2)+'" y="'+(B+20)+'" font-size="14" font-weight="bold" text-anchor="middle">'+(i+1)+'</text>';});
+  return t+'<line x1="'+L+'" y1="30" x2="'+L+'" y2="'+B+'" stroke="#1d2b24" stroke-width="2"/><line x1="'+L+'" y1="'+B+'" x2="'+(BW-10)+'" y2="'+B+'" stroke="#1d2b24" stroke-width="2"/>'+
+    '<text x="'+(BW-10)+'" y="'+(BH-4)+'" font-size="13" text-anchor="end" fill="#56645c">Generation</text><rect x="'+(BW-150)+'" y="4" width="14" height="14" fill="#ece9df" stroke="#1d2b24"/><text x="'+(BW-131)+'" y="16" font-size="13">hell</text><rect x="'+(BW-90)+'" y="4" width="14" height="14" fill="#2b2622"/><text x="'+(BW-71)+'" y="16" font-size="13">dunkel</text></svg>';}
+function hud(t){$('#hud').innerHTML=t;}
+
+function start(){
+  hud('<div>Level geschafft: '+S.fertig.length+' von '+LEVELS.length+'</div>');
+  const m=$('#main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);
+  k.appendChild(h('div','kkopf','<div class="nr">Birkenspanner</div><h2>Du bist der Vogel</h2><p>Finde heraus, wie sich eine Falter-Population über Generationen verändert.</p>'));
+  const i=h('div','inhalt');k.appendChild(i);
+  i.appendChild(h('div','regel','<b>So geht es:</b><ol><li>Auf der Rinde sitzen 20 Birkenspanner. Tippe so schnell du kannst 10 Falter an, die du siehst. Du frisst sie.</li><li>Die 10 übrigen Falter bekommen je 2 Nachkommen in ihrer Farbe. Das ist die nächste Generation.</li><li>Beobachte die Balken: Wie verändert sich der Anteil heller und dunkler Falter?</li></ol>'));
+  const g=h('div','levels');i.appendChild(g);
+  LEVELS.forEach((L,n)=>{const frei=n===0||S.fertig.includes(n-1)||S.fertig.includes(n);const b=h('button','lv'+(S.fertig.includes(n)?' ok':'')+(frei?'':' zu'),
+    '<span>Level '+(n+1)+' · '+L.zeit+'</span><b>'+L.titel+'</b><span class="st">'+(S.fertig.includes(n)?'✓ geschafft':(frei?'Los geht es':'erst Level '+n))+'</span>');b.type='button';b.disabled=!frei;b.onclick=()=>level(n);g.appendChild(b);});
+  if(S.fertig.length){const r=h('div','reihe');const p=h('button','btn gruen','Forscherprotokoll ansehen');p.type='button';p.onclick=protokoll;r.appendChild(p);i.appendChild(r);}
+}
+
+function level(n){
+  const L=LEVELS[n];const pops=L.start.map(p=>p.slice());const verlauf=L.start.map(p=>[p.slice()]);let gen=0,insel=0;
+  hud('<div>Level '+(n+1)+'</div>');
+  const m=$('#main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);
+  k.appendChild(h('div','kkopf','<div class="nr">Level '+(n+1)+' · '+L.zeit+'</div><h2>'+L.titel+'</h2><p>'+L.intro+'</p>'));
+  const i=h('div','inhalt');k.appendChild(i);
+  i.appendChild(h('div','ergebnis',L.rinde.map((r,j)=>'<div>'+balken([pops[j]],L.rinde.length>1?'Insel '+(j+1)+' ('+(r==='hell'?'helle':'dunkle')+' Rinde)':'Start: '+pops[j][0]+' hell, '+pops[j][1]+' dunkel')+'</div>').join('')));
+  const b=h('button','btn haupt','Jagd starten');b.type='button';b.onclick=()=>jagd();const r=h('div','reihe');r.appendChild(b);
+  const z=h('button','btn','Zurück');z.type='button';z.onclick=start;r.appendChild(z);i.appendChild(r);
+
+  function jagd(){
+    const j=insel,pop=pops[j],dunkelR=L.rinde[j]==='dunkel';
+    const m=$('#main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);
+    const f=h('div');f.id='feld';k.appendChild(f);
+    const seed=1000+n*97+gen*13+j*7;let t='<svg viewBox="0 0 '+W+' '+H+'">'+rinde(dunkelR,seed)+'</svg>';f.innerHTML=t;
+    if(L.rinde.length>1)f.appendChild(h('div','inselname','Insel '+(j+1)));
+    const svg=f.querySelector('svg');const farben=mischen(Array(pop[0]).fill(0).concat(Array(pop[1]).fill(1)));const pos=[];
+    const rr=rnd(seed*3+1);
+    farben.forEach((d,q)=>{let x,y,v=0;do{x=50+Math.random()*(W-100);y=50+Math.random()*(H-100);v++;}while(v<400&&pos.some(p=>Math.hypot(p[0]-x,p[1]-y)<80));pos.push([x,y]);
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','falter');g.innerHTML=falter(x,y,d===1,Math.floor(Math.random()*360),seed+q*31);g.dataset.d=d;svg.appendChild(g);});
+    let gefressen=[0,0];const t0=performance.now();let zeitInt=setInterval(anzeigen,100);
+    function anzeigen(){hud('<div>Generation '+(gen+1)+' von '+L.gens+'</div><div>gefressen: '+(gefressen[0]+gefressen[1])+' / '+FRESS+'</div><div>'+((performance.now()-t0)/1000).toFixed(1)+' s</div>');}
+    anzeigen();
+    svg.querySelectorAll('.falter').forEach(g=>g.addEventListener('pointerdown',e=>{e.preventDefault();if(g.classList.contains('weg')||gefressen[0]+gefressen[1]>=FRESS)return;
+      g.classList.add('weg');gefressen[Number(g.dataset.d)]++;anzeigen();if(gefressen[0]+gefressen[1]>=FRESS){clearInterval(zeitInt);setTimeout(()=>auswerten(gefressen,(performance.now()-t0)/1000),450);}}));
+    const leiste=h('div','inhalt noprint','<span style="color:#56645c;font-size:15px">Tippe auf die Falter, die du entdeckst. Findest du keinen mehr? Schau genau hin, sie sind gut getarnt.</span>');k.appendChild(leiste);
+  }
+
+  function auswerten(gef,sek){
+    const j=insel,pop=pops[j];const ueb=[pop[0]-gef[0],pop[1]-gef[1]];const neu=[ueb[0]*2,ueb[1]*2];
+    let mut='';
+    if(n===0&&gen===L.gens-1&&neu[1]===0){/* zeigt, dass Mutationen selten wiederkommen */}
+    pops[j]=neu;verlauf[j].push(neu.slice());
+    const m=$('#main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);
+    k.appendChild(h('div','kkopf','<div class="nr">'+(L.rinde.length>1?'Insel '+(j+1)+' · ':'')+'Generation '+(gen+1)+' ausgewertet · '+sek.toFixed(1)+' s</div><h2>Wer hat überlebt?</h2>'));
+    const i=h('div','inhalt');k.appendChild(i);
+    i.appendChild(h('div','zahlen','<div>gefressen: <b>'+gef[0]+'</b> hell, <b>'+gef[1]+'</b> dunkel</div><div>überlebt: <b>'+ueb[0]+'</b> hell, <b>'+ueb[1]+'</b> dunkel</div><div>Nachkommen: <b>'+neu[0]+'</b> hell, <b>'+neu[1]+'</b> dunkel</div>'));
+    if(neu[1]===0&&n===0)i.appendChild(h('div','mut','Der dunkle Falter wurde gefressen. Seine Farbe ist aus der Population verschwunden. Erst eine neue Mutation könnte wieder einen dunklen Falter bringen.'));
+    if(neu[0]===0||neu[1]===0)if(n>0)i.appendChild(h('div','mut','Eine Farbe ist ganz verschwunden. Alle Nachkommen haben jetzt dieselbe Farbe.'));
+    i.appendChild(h('div','ergebnis',verlauf.map((v,q)=>'<div>'+balken(v,L.rinde.length>1?'Insel '+(q+1)+' ('+(L.rinde[q]==='hell'?'helle':'dunkle')+' Rinde)':'Anteil hell und dunkel')+'</div>').join('')));
+    const r=h('div','reihe');i.appendChild(r);
+    const letzte=L.rinde.length>1?(gen===L.gens-1&&j===L.rinde.length-1):(gen===L.gens-1);
+    if(L.rinde.length>1){if(j===L.rinde.length-1)gen++;insel=(j+1)%L.rinde.length;}else gen++;
+    const b=h('button','btn haupt',letzte?'Auswerten':'Nächste Jagd');b.type='button';b.onclick=()=>letzte?fragen(verlauf):jagd();r.appendChild(b);b.classList.add('flash');
+  }
+
+  function fragen(verlauf){
+    S.prot[n]=verlauf;sp();
+    const m=$('#main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);
+    k.appendChild(h('div','kkopf','<div class="nr">Level '+(n+1)+' · Auswertung</div><h2>Was ist passiert?</h2>'));
+    const i=h('div','inhalt');k.appendChild(i);
+    i.appendChild(h('div','ergebnis',verlauf.map((v,q)=>'<div>'+balken(v,L.rinde.length>1?'Insel '+(q+1):'Deine Population')+'</div>').join('')));
+    let offen=L.fragen.length;const w=h('button','btn gruen',n<LEVELS.length-1?'Nächstes Level':'Zum Forscherprotokoll');w.type='button';w.disabled=true;
+    L.fragen.forEach((F,fi)=>{const box=h('div','frage','<p>'+(fi+1)+'. '+F.frage+'</p>');const o=h('div','opts');box.appendChild(o);const fb=h('p','fb');box.appendChild(fb);i.appendChild(box);
+      let fehl=0,ok=false;const opts=mischen(F.opt);opts.forEach(op=>{const b=h('button','opt',op[0]);b.type='button';o.appendChild(b);b.onclick=()=>{if(ok)return;
+        if(op[1]){ok=true;b.classList.add('richtig');fb.className='fb gut';fb.textContent='Richtig. '+op[2];if(--offen===0){w.disabled=false;w.classList.add('flash');}}
+        else{fehl++;b.classList.add('falsch');b.disabled=true;fb.className='fb schlecht';fb.textContent=op[2];
+          if(fehl>=2){ok=true;[...o.children].forEach((x,xi)=>{if(opts[xi][1])x.classList.add('richtig');});fb.className='fb loes';fb.textContent='Lösung: '+opts.find(x=>x[1])[0]+' '+opts.find(x=>x[1])[2];if(--offen===0){w.disabled=false;w.classList.add('flash');}}}};});});
+    const r=h('div','reihe');r.appendChild(w);i.appendChild(r);
+    w.onclick=()=>{if(!S.fertig.includes(n))S.fertig.push(n);sp();n<LEVELS.length-1?level(n+1):protokoll();};
+  }
+}
+
+function protokoll(){
+  hud('<div>Forscherprotokoll</div>');
+  const m=$('#main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);
+  k.appendChild(h('div','kkopf','<div class="nr">Ins Heft oder aufs Arbeitsblatt</div><h2>Forscherprotokoll</h2><p>Übertrage die Zahlen von Level 2 in die Tabelle auf deinem Arbeitsblatt.</p>'));
+  const i=h('div','inhalt');k.appendChild(i);
+  LEVELS.forEach((L,n)=>{const v=S.prot[n];if(!v)return;
+    v.forEach((reihe,q)=>{let t='<h3 style="margin:14px 0 4px">Level '+(n+1)+': '+L.titel+(v.length>1?' · Insel '+(q+1)+' ('+(L.rinde[q]==='hell'?'helle':'dunkle')+' Rinde)':'')+'</h3><table class="prot"><tr><th>Generation</th>'+reihe.map((_,g)=>'<td>'+(g+1)+'</td>').join('')+'</tr><tr><th>hell</th>'+reihe.map(x=>'<td>'+x[0]+'</td>').join('')+'</tr><tr><th>dunkel</th>'+reihe.map(x=>'<td>'+x[1]+'</td>').join('')+'</tr><tr><th>Anteil dunkel</th>'+reihe.map(x=>'<td>'+Math.round(x[1]/(x[0]+x[1])*100)+' %</td>').join('')+'</tr></table>';i.appendChild(h('div',null,t));});});
+  i.appendChild(h('h3',null,'Das hast du herausgefunden'));const ol=h('ol','merk');MERK.forEach(x=>ol.appendChild(h('li',null,x)));i.appendChild(ol);
+  const r=h('div','reihe');i.appendChild(r);
+  const d=h('button','btn','Drucken');d.type='button';d.onclick=()=>window.print();r.appendChild(d);
+  const z=h('button','btn gruen','Zur Levelauswahl');z.type='button';z.onclick=start;r.appendChild(z);
+  const n2=h('button','btn','Alles zurücksetzen');n2.type='button';n2.onclick=()=>{S={fertig:[],prot:{}};sp();start();};r.appendChild(n2);
+}
+start();
+</script></body></html>
